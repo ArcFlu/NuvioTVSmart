@@ -149,6 +149,9 @@ export function createPlayerScreenMethods08() {
       }
 
       const currentProgress = clamp(this.skipIntroCountdownProgress, 0, 1);
+      // Per-device button time (5/10/15 s, default 5 s); the old fixed value was 10 s.
+      const configuredSeconds = Number(PlayerSettingsStore.get()?.skipIntroButtonSeconds);
+      const countdownMs = configuredSeconds > 0 ? configuredSeconds * 1000 : SKIP_INTRO_COUNTDOWN_MS;
       this.skipIntroCountdownStartAt = 0;
 
       const tick = (timestamp) => {
@@ -160,10 +163,10 @@ export function createPlayerScreenMethods08() {
 
         const now = Number(timestamp || Date.now());
         if (!this.skipIntroCountdownStartAt) {
-          this.skipIntroCountdownStartAt = now - currentProgress * SKIP_INTRO_COUNTDOWN_MS;
+          this.skipIntroCountdownStartAt = now - currentProgress * countdownMs;
         }
         const elapsed = Math.max(0, now - Number(this.skipIntroCountdownStartAt || 0));
-        this.skipIntroCountdownProgress = clamp(elapsed / SKIP_INTRO_COUNTDOWN_MS, 0, 1);
+        this.skipIntroCountdownProgress = clamp(elapsed / countdownMs, 0, 1);
         this.syncSkipIntroButtonProgress();
 
         if (this.skipIntroCountdownProgress >= 1) {

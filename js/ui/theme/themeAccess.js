@@ -13,7 +13,8 @@ const STANDARD_THEME_IDS = Object.freeze([
   "VIOLET",
   "EMERALD",
   "AMBER",
-  "ROSE"
+  "ROSE",
+  "DARK_FOREST"
 ]);
 
 export function availableThemeIds(access = null) {
