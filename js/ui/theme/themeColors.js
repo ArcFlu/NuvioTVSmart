@@ -236,6 +236,20 @@ const palettes = {
     "--border-color": "#333333",
     "--focus-color": "#ec407a",
     "--focus-bg": "#3d1a2d"
+  },
+  DARK_FOREST: {
+    "--bg-color": "#23211E",
+    "--bg-elevated": "#2A2825",
+    "--card-bg": "#2E2B27",
+    "--secondary-color": "#9DB496",
+    "--secondary-variant": "#C9A27E",
+    "--on-secondary": "#1B211A",
+    "--text-color": "#EFE8D8",
+    "--text-secondary": "#B9B2A0",
+    "--text-tertiary": "#857F70",
+    "--border-color": "#3F3B35",
+    "--focus-color": "#9DB496",
+    "--focus-bg": "#39402F"
   }
 };
 

@@ -10,7 +10,11 @@ import { formatCssVw, scaleUiPx } from "../../platform/uiPlane.js";
 const FONT_STACKS = {
   INTER: '"Inter", "Segoe UI", Arial, sans-serif',
   DM_SANS: '"DM Sans", "Segoe UI", Arial, sans-serif',
-  OPEN_SANS: '"Open Sans", "Segoe UI", Arial, sans-serif'
+  OPEN_SANS: '"Open Sans", "Segoe UI", Arial, sans-serif',
+  FIRA_CODE: '"Fira Code", "Inter", monospace',
+  INCONSOLATA: '"Inconsolata", "Inter", monospace',
+  HACK: '"Hack", "Inter", monospace',
+  NETFLIX_STYLE: '"Netflix Sans", "Inter", "Segoe UI", Arial, sans-serif'
 };
 
 // Android TV loads each bundled variable font once, so every weight renders at
@@ -18,7 +22,11 @@ const FONT_STACKS = {
 const FONT_VARIATIONS = {
   INTER: '"wght" 400, "opsz" 14',
   DM_SANS: '"wght" 400, "opsz" 9',
-  OPEN_SANS: '"wght" 400, "wdth" 100'
+  OPEN_SANS: '"wght" 400, "wdth" 100',
+  FIRA_CODE: '"wght" 400',
+  INCONSOLATA: '"wght" 400, "wdth" 100',
+  HACK: "normal",
+  NETFLIX_STYLE: "normal"
 };
 
 // Cached once at module load so the theme can retain its capability fallback.
