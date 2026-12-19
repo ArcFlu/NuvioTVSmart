@@ -1,0 +1,10 @@
+# Features Aldrich explicitly asked to keep. Checked by arc-system bin/nuvio-protected.py (run by bin/nuvio-build.sh).
+# Format: name || path relative to repo root || regex (must match somewhere in the file). Add a line whenever he says "always keep X".
+# Removing an entry needs his explicit OK.
+Dark Forest theme palette || js/ui/theme/themeColors.js || DARK_FOREST: \{
+Dark Forest theme selectable || js/ui/theme/themeAccess.js || "DARK_FOREST"
+Font Fira Code || css/base.css || font-family: "Fira Code"
+Font Inconsolata || css/base.css || font-family: "Inconsolata"
+Font Hack || css/base.css || font-family: "Hack"
+Skip button time setting (5/10/15 s) || js/data/local/playerSettingsStore.js || skipIntroButtonSeconds: \[5, 10, 15\]
+Player control label tooltips || css/components-31.css || \.player-control-btn\[data-tooltip\]::after
