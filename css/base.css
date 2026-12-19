@@ -11,6 +11,53 @@
   src: url("../assets/fonts/MaterialIcons-Regular.woff2") format("woff2");
 }
 
+/* Bundled app fonts (Fira Code, Inconsolata, Hack are OFL). Netflix Sans is
+   proprietary and not committed: when the files are absent the stack falls
+   back to Inter. */
+@font-face {
+  font-family: "Fira Code";
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../assets/fonts/app/FiraCode-Variable.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Inconsolata";
+  font-weight: 200 900;
+  font-stretch: 50% 200%;
+  font-display: swap;
+  src: url("../assets/fonts/app/Inconsolata-Variable.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Hack";
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("../assets/fonts/app/Hack-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Hack";
+  font-weight: 600 900;
+  font-display: swap;
+  src: url("../assets/fonts/app/Hack-Bold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Netflix Sans";
+  font-weight: 100 400;
+  font-display: swap;
+  src: url("../assets/fonts/netflix/NetflixSans-Light.otf") format("opentype");
+}
+@font-face {
+  font-family: "Netflix Sans";
+  font-weight: 500 600;
+  font-display: swap;
+  src: url("../assets/fonts/netflix/NetflixSans-Medium.otf") format("opentype");
+}
+@font-face {
+  font-family: "Netflix Sans";
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("../assets/fonts/netflix/NetflixSans-Bold.otf") format("opentype");
+}
+
 /* Same base rules Google's Material Icons stylesheet used to provide. */
 .material-icons {
   font-family: "Material Icons";

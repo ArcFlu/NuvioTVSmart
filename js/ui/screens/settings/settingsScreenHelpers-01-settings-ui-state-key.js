@@ -251,13 +251,24 @@ export const THEME_OPTIONS = [
     color: "#fb8c00",
     onColor: "#ffffff"
   },
-  { id: "ROSE", labelKey: "settings.appearance.themes.rose", color: "#d81b60", onColor: "#ffffff" }
+  { id: "ROSE", labelKey: "settings.appearance.themes.rose", color: "#d81b60", onColor: "#ffffff" },
+  {
+    id: "DARK_FOREST",
+    labelKey: "settings.appearance.themes.darkForest",
+    label: "Dark Forest",
+    color: "#9db496",
+    onColor: "#1b211a"
+  }
 ];
 
 export const FONT_OPTIONS = [
   { id: "INTER", label: "Inter" },
   { id: "DM_SANS", label: "DM Sans" },
-  { id: "OPEN_SANS", label: "Open Sans" }
+  { id: "OPEN_SANS", label: "Open Sans" },
+  { id: "FIRA_CODE", label: "Fira Code" },
+  { id: "INCONSOLATA", label: "Inconsolata" },
+  { id: "HACK", label: "Hack" },
+  { id: "NETFLIX_STYLE", label: "Netflix Sans" }
 ];
 
 export const APP_LANGUAGE_NATIVE_LABELS = {

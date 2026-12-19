@@ -118,6 +118,11 @@ export function registerPlaybackActionsPart01(model) {
   this.actionMap.set("playback:skipIntro", () => {
     PlayerSettingsStore.set({ skipIntroEnabled: !PlayerSettingsStore.get().skipIntroEnabled });
   });
+  this.actionMap.set("playback:skipIntroButtonSeconds", () => {
+    const options = [5, 10, 15];
+    const current = Number(PlayerSettingsStore.get().skipIntroButtonSeconds) || 5;
+    PlayerSettingsStore.set({ skipIntroButtonSeconds: options[(options.indexOf(current) + 1) % options.length] });
+  });
   const togglePlayerSetting = (focusKey, field) =>
     this.actionMap.set(focusKey, () => PlayerSettingsStore.set({ [field]: !PlayerSettingsStore.get()[field] }));
   togglePlayerSetting("playback:preloadNextEpisode", "preloadNextEpisodeSources");

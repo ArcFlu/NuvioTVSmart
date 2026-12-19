@@ -201,6 +201,7 @@ export function createPlayerScreenMethods28() {
             (control) => `
             <button class="player-control-btn focusable${control.primary ? " is-primary" : ""}${control.className ? ` ${escapeHtml(control.className)}` : ""}"
                     data-action="${control.action}"
+                    data-tooltip="${escapeHtml(control.title || control.label || "")}"
                     title="${escapeHtml(control.title || "")}">
               ${
                 control.icon

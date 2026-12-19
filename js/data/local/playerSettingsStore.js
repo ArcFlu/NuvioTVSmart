@@ -55,6 +55,7 @@ const DEFAULTS = {
   trailerDelaySeconds: 7,
   trailerSubtitles: false,
   skipIntroEnabled: true,
+  skipIntroButtonSeconds: 5,
   loadingOverlayEnabled: true,
   showPlayerLoadingStatus: true,
   pauseOverlayEnabled: true,
@@ -365,6 +366,9 @@ export function normalizePlayerSettings(settings = {}) {
       Math.max(0, Math.trunc(Number(persistentSettings.trailerDelaySeconds ?? 7)) || 0)
     ),
     trailerSubtitles: persistentSettings.trailerSubtitles === true,
+    skipIntroButtonSeconds: [5, 10, 15].includes(Number(persistentSettings.skipIntroButtonSeconds))
+      ? Number(persistentSettings.skipIntroButtonSeconds)
+      : DEFAULTS.skipIntroButtonSeconds,
     loadingOverlayEnabled: persistentSettings.loadingOverlayEnabled !== false,
     showPlayerLoadingStatus: persistentSettings.showPlayerLoadingStatus !== false,
     pauseOverlayEnabled: persistentSettings.pauseOverlayEnabled !== false,

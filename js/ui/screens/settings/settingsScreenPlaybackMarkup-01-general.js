@@ -208,6 +208,12 @@ export function renderPlaybackGroups(model) {
               subtitle: t("playback_skip_intro_sub"),
               checked: Boolean(player.skipIntroEnabled)
             })}
+            ${this.renderActionRow({
+              focusKey: "playback:skipIntroButtonSeconds",
+              title: t("playback_skip_button_time", {}, "Skip button time"),
+              subtitle: t("playback_skip_button_time_sub", {}, "How long the Skip button stays on screen. Select to change."),
+              value: `${Number(player.skipIntroButtonSeconds) || 5} s`
+            })}
             ${this.renderSectionLabel(t("playback_auto_skip_segments"), t("playback_auto_skip_segments_sub"))}
             ${["intro", "recap", "outro", "movie-credits"]
               .map((type) => {
