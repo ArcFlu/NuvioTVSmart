@@ -369,7 +369,7 @@
     <string name="playback_minimal_buffering_ui">Interfaccia ridotta durante il buffering</string>
     <string name="playback_minimal_buffering_ui_sub">Mostra solo l’indicatore di caricamento se il buffering inizia dopo l’avvio della riproduzione.</string>
     <string name="playback_pause_overlay">Overlay in pausa</string>
-    <string name="playback_pause_overlay_sub">Mostra l\'overlay dei dettagli dopo 5 secondi di pausa.</string>
+    <string name="playback_pause_overlay_sub">Mostra l\'overlay dei dettagli dopo 30 secondi di pausa.</string>
     <string name="playback_show_clock_sub">Mostra l\'ora attuale e l\'ora di fine quando i controlli sono visibili.</string>
     <string name="playback_osd_clock">Orologio sovraimpressione</string>
     <string name="playback_skip_intro">Salta intro</string>

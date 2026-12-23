@@ -137,7 +137,7 @@
     <string name="playback_loading_overlay">Ecran de încărcare</string>
     <string name="playback_loading_overlay_sub">Afișează ecranul de încărcare până apare primul cadru video.</string>
     <string name="playback_pause_overlay">Ecran de pauză</string>
-    <string name="playback_pause_overlay_sub">Afișează detaliile după 5 secunde de pauză.</string>
+    <string name="playback_pause_overlay_sub">Afișează detaliile după 30 secunde de pauză.</string>
     <string name="playback_show_clock_sub">Afișează ora curentă și ora de final cât timp controalele sunt vizibile.</string>
     <string name="playback_osd_clock">Ceas OSD</string>
     <string name="playback_skip_intro">Omite intro</string>

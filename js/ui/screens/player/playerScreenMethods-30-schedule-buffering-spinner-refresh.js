@@ -1,4 +1,5 @@
 /* eslint-disable no-unused-vars */
+import { PAUSE_CONTROLS_HIDE_DELAY_MS } from "./pauseFramePolicy.js";
 import * as internals from "./playerScreenContext.js";
 
 export function createPlayerScreenMethods30() {
@@ -303,12 +304,20 @@ export function createPlayerScreenMethods30() {
     },
     resetControlsAutoHide() {
       this.clearControlsAutoHide();
-      if (!this.controlsVisible || this.paused || this.isDialogOpen() || this.seekOverlayVisible) {
+      if (!this.controlsVisible || this.isDialogOpen() || this.seekOverlayVisible) {
         return;
       }
-      this.controlsHideTimer = setTimeout(() => {
-        this.setControlsVisible(false);
-      }, 4200);
+      this.controlsHideTimer = setTimeout(
+        () => {
+          if (this.paused && this.seekPreviewSeconds != null) {
+            this.resetControlsAutoHide();
+            return;
+          }
+          this.pauseControlsClearedAt = this.paused ? Date.now() : 0;
+          this.setControlsVisible(false);
+        },
+        this.paused ? PAUSE_CONTROLS_HIDE_DELAY_MS : 4200
+      );
     },
     getPlaybackCurrentSeconds() {
       if (typeof PlayerController.getCurrentTimeSeconds === "function") {

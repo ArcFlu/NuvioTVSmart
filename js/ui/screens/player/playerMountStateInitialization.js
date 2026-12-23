@@ -216,6 +216,8 @@ export function initializePlayerMountState(params, initialStreamUrl) {
   this.seekOverlaySuppressControlsUntil = 0;
   this.pauseOverlayVisible = false;
   this.pauseOverlayTimer = null;
+  this.pauseFrameHeld = false;
+  this.pauseControlsClearedAt = 0;
   this.pauseOverlayDelayMs = PAUSE_OVERLAY_DELAY_MS;
   this.pauseOverlayMetaRequestToken = Number(this.pauseOverlayMetaRequestToken || 0);
   this.pauseOverlayMeta = null;

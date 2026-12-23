@@ -102,6 +102,14 @@ export function createPlayerScreenMethods20() {
         this.setControlsVisible(true, { focus });
       }
     },
+    /** Leave only the paused frame (and its subtitle) on screen until the next key. */
+    clearPausedFrame() {
+      this.dismissPauseOverlay();
+      this.pauseFrameHeld = true;
+      if (this.controlsVisible) {
+        this.setControlsVisible(false);
+      }
+    },
     schedulePauseOverlay() {
       this.clearPauseOverlayTimer();
       if (!this.canShowPauseOverlay()) {

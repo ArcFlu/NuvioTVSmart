@@ -1,4 +1,5 @@
 /* eslint-disable no-unused-vars */
+import { isPausedByViewer } from "./pauseFramePolicy.js";
 import * as internals from "./playerScreenContext.js";
 
 export function createPlayerScreenMethods70() {
@@ -281,7 +282,7 @@ export function createPlayerScreenMethods70() {
         return true;
       }
 
-      if (!this.controlsVisible && this.activeSkipInterval && !this.skipIntervalDismissed) {
+      if (!this.controlsVisible && this.activeSkipInterval && !this.skipIntervalDismissed && !isPausedByViewer(this)) {
         this.skipIntervalDismissed = true;
         this.skipIntroAutoHidden = false;
         this.stopSkipIntroCountdownAnimation();
@@ -350,8 +351,9 @@ export function createPlayerScreenMethods70() {
 
       // Match Android TV: when the on screen controls are showing, Back hides
       // them and keeps the video playing. The player only leaves on a Back press
-      // once the controls are already hidden.
-      if (this.controlsVisible && !this.nextEpisodeBackExitArmed) {
+      // once the controls are already hidden. A paused viewer pressing Back is
+      // leaving (Down is what clears the frame), so one press exits.
+      if (this.controlsVisible && !this.nextEpisodeBackExitArmed && !isPausedByViewer(this)) {
         this.setControlsVisible(false, { focus: false });
         return true;
       }

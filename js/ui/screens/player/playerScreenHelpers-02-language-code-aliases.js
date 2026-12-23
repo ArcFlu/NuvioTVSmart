@@ -448,7 +448,7 @@ export const PARENTAL_GUIDE_ROW_HEIGHT = 36;
 
 export const PARENTAL_GUIDE_ROW_GAP = 4;
 
-export const PAUSE_OVERLAY_DELAY_MS = 5000;
+export const PAUSE_OVERLAY_DELAY_MS = 30000;
 
 export const MAX_PAUSE_OVERLAY_CAST = 8;
 

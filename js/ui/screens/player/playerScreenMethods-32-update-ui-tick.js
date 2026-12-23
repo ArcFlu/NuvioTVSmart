@@ -111,6 +111,7 @@ export function createPlayerScreenMethods32() {
         PlayerController.isPlaying && !this.paused && !this.isBufferingForPauseOverlay()
       );
       this.uiRefs?.progressShell?.classList.toggle("hidden", isLivePlayback);
+      this.uiRefs?.metaText?.classList.toggle("hidden", !isLivePlayback);
       if (isLivePlayback && this.seekPreviewSeconds != null) this.cancelSeekPreview();
       if (isLivePlayback && this.controlFocusZone === "progress") this.focusFirstControl();
       this.expireStaleSeekPreviewIfNeeded();

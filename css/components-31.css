@@ -34,6 +34,10 @@
   text-shadow: none;
 }
 
+.player-meta-text.hidden {
+  display: none;
+}
+
 .player-title {
   font-size: 28px;
   font-weight: 700;

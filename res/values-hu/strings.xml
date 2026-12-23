@@ -571,7 +571,7 @@
     <string name="playback_minimal_buffering_ui">Egyszerűsített pufferelésjelző</string>
     <string name="playback_minimal_buffering_ui_sub">A lejátszás közbeni puffereléskor csak a betöltésjelző jelenjen meg.</string>
     <string name="playback_pause_overlay">Részletek szüneteltetéskor</string>
-    <string name="playback_pause_overlay_sub">Részletek megjelenítése 5 másodperc szüneteltetés után.</string>
+    <string name="playback_pause_overlay_sub">Részletek megjelenítése 30 másodperc szüneteltetés után.</string>
     <string name="playback_show_clock_sub">Aktuális idő és befejezési idő megjelenítése a vezérlőkkel együtt.</string>
     <string name="playback_osd_clock">OSD óra</string>
     <string name="playback_skip_intro">Intró átugrása</string>

@@ -184,10 +184,12 @@ export function createPlayerScreenMethods15() {
 
               <div class="player-controls-bottom">
                 <div class="player-meta">
-                  <div class="player-title">${escapeHtml(header.title)}</div>
                   <div id="playerPlaybackBadges" class="player-playback-badges" hidden></div>
+                  <div class="player-meta-text${isLivePlayback ? "" : " hidden"}">
+                  <div class="player-title">${escapeHtml(header.title)}</div>
                   ${header.subtitle ? `<div class="player-subtitle">${escapeHtml(header.subtitle)}</div>` : ""}
                   ${header.meta ? `<div class="player-meta-secondary">${escapeHtml(header.meta)}</div>` : ""}
+                  </div>
                 </div>
 
                 <div class="player-controls-bar">
@@ -277,6 +279,7 @@ export function createPlayerScreenMethods15() {
             controlsOverlay: uiRoot.querySelector("#playerControlsOverlay"),
             controlsBottom: uiRoot.querySelector(".player-controls-bottom"),
             playbackBadges: uiRoot.querySelector("#playerPlaybackBadges"),
+            metaText: uiRoot.querySelector(".player-meta-text"),
             progressShell: uiRoot.querySelector("#playerProgressShell"),
             clock: uiRoot.querySelector("#playerClock"),
             endsAt: uiRoot.querySelector("#playerEndsAt"),

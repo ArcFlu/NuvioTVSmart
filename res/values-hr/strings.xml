@@ -571,7 +571,7 @@
     <string name="playback_minimal_buffering_ui">Minimalno sučelje za predmemoriranje</string>
     <string name="playback_minimal_buffering_ui_sub">Prikaži samo indikator učitavanja kada se buffer za reprodukciju napuni nakon što je reprodukcija započela.</string>
     <string name="playback_pause_overlay">Sloj pauze</string>
-    <string name="playback_pause_overlay_sub">Prikaži sloj s detaljima nakon 5 sekundi pauze.</string>
+    <string name="playback_pause_overlay_sub">Prikaži sloj s detaljima nakon 30 sekundi pauze.</string>
     <string name="playback_show_clock_sub">Prikaži trenutno vrijeme i vrijeme završetka dok su kontrole vidljive.</string>
     <string name="playback_osd_clock">OSD sat</string>
     <string name="playback_skip_intro">Preskoči uvod</string>

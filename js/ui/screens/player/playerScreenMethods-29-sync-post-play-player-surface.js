@@ -332,6 +332,7 @@ export function createPlayerScreenMethods29() {
       const wasControlsVisible = this.controlsVisible;
       this.controlsVisible = Boolean(visible);
       if (this.controlsVisible) {
+        this.pauseFrameHeld = false;
         this.controlsHideUntil = 0;
       } else if (wasControlsVisible) {
         // Keep subtitle clearance until the 200ms fade finishes.

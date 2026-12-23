@@ -571,7 +571,7 @@
     <string name="playback_minimal_buffering_ui">ন্যূনতম বাফারিং UI</string>
     <string name="playback_minimal_buffering_ui_sub">প্লেব্যাক বাফারিং শুরু হওয়ার পরই শুধুমাত্র স্পিনার দেখান।</string>
     <string name="playback_pause_overlay">পজ ওভারলে</string>
-    <string name="playback_pause_overlay_sub">পজ করার ৫ সেকেন্ড পর বিস্তারিত ওভারলে দেখান।</string>
+    <string name="playback_pause_overlay_sub">পজ করার ৩০ সেকেন্ড পর বিস্তারিত ওভারলে দেখান।</string>
     <string name="playback_show_clock_sub">কন্ট্রোল দৃশ্যমান থাকা অবস্থায় বর্তমান সময় এবং শেষের সময় দেখান।</string>
     <string name="playback_osd_clock">OSD ঘড়ি</string>
     <string name="playback_skip_intro">ইন্ট্রো স্কিপ করুন</string>
