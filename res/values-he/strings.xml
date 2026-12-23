@@ -571,7 +571,7 @@
     <string name="playback_minimal_buffering_ui">ממשק אגירה מינימלי</string>
     <string name="playback_minimal_buffering_ui_sub">הצגת הספינר בלבד כשההפעלה נעצרת לאגירה לאחר שהתחילה.</string>
     <string name="playback_pause_overlay">שכבת השהיה</string>
-    <string name="playback_pause_overlay_sub">הצגת פרטי הכותרת לאחר 5 שניות של השהיה (Pause).</string>
+    <string name="playback_pause_overlay_sub">הצגת פרטי הכותרת לאחר 30 שניות של השהיה (Pause).</string>
     <string name="playback_show_clock_sub">הצגת שעה נוכחית ושעת סיום כשהפקדים גלויים.</string>
     <string name="playback_osd_clock">שעון</string>
     <string name="playback_skip_intro">דילוג על ההקדמה</string>

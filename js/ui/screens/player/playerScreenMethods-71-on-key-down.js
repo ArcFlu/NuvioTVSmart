@@ -1,4 +1,5 @@
 import { isStreamInfoKey } from "./streamInfoOverlay.js";
+import { isDismissRightAfterPauseClear } from "./pauseFramePolicy.js";
 import { shouldExitPostPlayOnLongBack } from "../../../core/player/postPlayBackPolicy.js";
 import * as internals from "./playerScreenContext.js";
 
@@ -163,13 +164,19 @@ export function createPlayerScreenMethods71() {
           this.renderControlButtons();
           return;
         }
+        if (keyCode === 40) {
+          this.clearPausedFrame();
+          return;
+        }
         this.dismissPauseOverlay({ revealControls: true, focus: false });
         if (this.paused) {
           this.schedulePauseOverlay();
         }
         return;
       }
-      if (this.paused) {
+      const heldDownRepeat = Boolean(keyCode === 40 && event?.repeat && this.paused && this.pauseFrameHeld);
+      if (this.paused && !heldDownRepeat) {
+        this.pauseFrameHeld = false;
         this.schedulePauseOverlay();
       }
 
@@ -349,6 +356,14 @@ export function createPlayerScreenMethods71() {
           return;
         }
         if (keyCode === 40) {
+          if (heldDownRepeat) {
+            return;
+          }
+          if (isDismissRightAfterPauseClear(this)) {
+            this.pauseControlsClearedAt = 0;
+            this.clearPausedFrame();
+            return;
+          }
           this.autoHideControlsAfterSeek = false;
           if (this.seekPreviewSeconds != null && this.seekCommitTimer == null && this.seekPreviewCommitOnRelease) {
             this.cancelSeekPreview({ commit: false });
@@ -405,7 +420,11 @@ export function createPlayerScreenMethods71() {
           if (this.focusSkipIntroButton()) {
             return;
           }
-          this.setControlsVisible(false);
+          if (this.paused) {
+            this.clearPausedFrame();
+          } else {
+            this.setControlsVisible(false);
+          }
           return;
         }
         if (keyCode === 40) {
@@ -444,7 +463,11 @@ export function createPlayerScreenMethods71() {
         return;
       }
       if (keyCode === 40) {
-        this.setControlsVisible(false);
+        if (this.paused) {
+          this.clearPausedFrame();
+        } else {
+          this.setControlsVisible(false);
+        }
         return;
       }
       if (isSelectKeyCode(keyCode)) {
