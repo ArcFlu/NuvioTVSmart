@@ -165,6 +165,17 @@ test("Down held, or pressed just as the controls fade, still leaves a clear fram
   assert.equal(later.shown(), "controls");
 });
 
+test("moving between the controls while paused keeps them up", async () => {
+  const { clock, press, shown } = player({ moveControlFocus() {} });
+  for (let i = 0; i < 4; i += 1) {
+    clock.advance(3000);
+    await press(39);
+    assert.equal(shown(), "controls");
+  }
+  clock.advance(5100);
+  assert.equal(shown(), "clear");
+});
+
 test("any other key on the details screen brings the controls back", async () => {
   const { clock, press, shown } = player();
   clock.advance(31000);

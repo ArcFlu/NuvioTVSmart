@@ -179,6 +179,7 @@ export function createPlayerScreenMethods71() {
       if (this.paused && !heldDownRepeat) {
         this.pauseFrameHeld = false;
         this.schedulePauseOverlay();
+        this.resetControlsAutoHide();
       }
 
       if (this.episodePanelVisible && this.handleEpisodePanelKey(event)) {
