@@ -420,7 +420,7 @@
 }
 
 .player-controls-row {
-  margin-top: min(1.67vw, 32px); /* ATV 16dp -> 32px */
+  margin-top: min(2.71vw, 52px); /* ATV 16dp -> 32px, plus room for the focus label */
 }
 
 .player-control-buttons,
