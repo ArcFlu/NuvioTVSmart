@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { isDismissRightAfterPauseClear } from "./pauseFramePolicy.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../../../..");
@@ -216,6 +217,7 @@ function createPlayerSeekHarness(controllerState = {}) {
     },
     {
       isStreamInfoKey: () => false,
+      isDismissRightAfterPauseClear,
       shouldExitPostPlayOnLongBack: () => false,
       document: { activeElement: null }
     }
