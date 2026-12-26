@@ -1,5 +1,8 @@
 import * as internals from "./playerController.js";
 import { sourceCompletionThreshold } from "../../data/repository/watchProgressRepository.js";
+import { saveToLibraryOnPlay } from "../library/libraryOnPlay.js";
+
+const loadLibrary = async () => (await import("../../data/repository/libraryRepository.js")).libraryRepository;
 
 export function createPlayerControllerMethods20() {
   const {
@@ -113,6 +116,7 @@ export function createPlayerControllerMethods20() {
             },
             { syncRemote }
           );
+          void saveToLibraryOnPlay(active, session, loadLibrary);
           if (watchedSeriesReconciliationService.isSeriesType(active.itemType)) {
             void watchedSeriesReconciliationService
               .reconcile(active.itemId, active.itemType, {
@@ -165,6 +169,7 @@ export function createPlayerControllerMethods20() {
         },
         { syncRemote }
       );
+      void saveToLibraryOnPlay(active, session, loadLibrary);
       if (!allowCloudSync) {
         return true;
       }

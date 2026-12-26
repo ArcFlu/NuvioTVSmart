@@ -274,6 +274,15 @@ export class LibraryRepository {
     return result;
   }
 
+  // Keeps what is being played in the local library. Provider lists are never written.
+  async saveFromPlayback(item) {
+    const sourceMode = await this.getSourceMode();
+    if (sourceMode !== LibrarySourceMode.LOCAL) return false;
+    if (await savedLibraryRepository.isSaved(item.itemId)) return false;
+    await this.withAddonLibraryEvent(item, sourceMode, () => savedLibraryRepository.save(normalizeSavedItem(item)));
+    return true;
+  }
+
   async toggleDefault(item, options = {}) {
     const sourceMode = await this.getSourceMode();
     return this.withAddonLibraryEvent(item, sourceMode, () => this.toggleDefaultInternal(item, { ...options, sourceMode }));
