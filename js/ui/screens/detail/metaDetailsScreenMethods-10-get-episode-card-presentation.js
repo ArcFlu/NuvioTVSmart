@@ -1,6 +1,7 @@
 import { isLayoutMirrored } from "../../../i18n/layoutDirection.js";
 import * as internals from "./metaDetailsScreenContext.js";
 import { seasonDisplayName } from "./seasonNavigation.js";
+import { isNextEpisode, setEpisodeDescriptionHidden, shouldHideEpisodeDescription } from "../../components/episodeDescriptionSpoiler.js";
 
 export function createMetaDetailsScreenMethods10() {
   const {
@@ -43,6 +44,13 @@ export function createMetaDetailsScreenMethods10() {
         .filter(Boolean)
         .join("");
       return {
+        hideOverview: shouldHideEpisodeDescription({
+          description: episode.overview,
+          blurUnwatched: layoutPreferences.blurUnwatchedEpisodes,
+          watched: isWatched,
+          current: position > 0 || isNextEpisode(this.nextEpisodeToWatch, episode),
+          revealed: this.revealedEpisodeDescriptions?.has(String(episode.id))
+        }),
         isUnavailable,
         isWatched,
         metaParts,
@@ -52,6 +60,15 @@ export function createMetaDetailsScreenMethods10() {
         thumbnail: String(episode.thumbnail || "").trim(),
         title: normalizeEpisodeTitle(episode.title, episode.episode)
       };
+    },
+    // The first press on a blurred description reveals it; the next one plays.
+    revealEpisodeDescription(node) {
+      const overview = node?.querySelector?.(".series-episode-overview.is-spoiler");
+      if (!overview) return false;
+      this.revealedEpisodeDescriptions = this.revealedEpisodeDescriptions || new Set();
+      this.revealedEpisodeDescriptions.add(String(node.dataset.videoId || ""));
+      setEpisodeDescriptionHidden(overview, false);
+      return true;
     },
     renderEpisodeCard(episode, absoluteIndex, sharedPrefs = null) {
       const presentation = this.getEpisodeCardPresentation(episode, sharedPrefs);
@@ -69,7 +86,7 @@ export function createMetaDetailsScreenMethods10() {
               <div class="series-episode-copy">
                 <div class="series-episode-badge">${escapeHtml(t("episodes_episode", {}, "Episode").toUpperCase())} ${Number(episode.episode || 0)}</div>
               <div class="series-episode-title" dir="${contentTextDirection(presentation.title)}"><span class="series-episode-title-text">${escapeHtml(presentation.title)}</span></div>
-                <div class="series-episode-overview" dir="${contentTextDirection(presentation.overview)}">${escapeHtml(presentation.overview)}</div>
+                <div class="series-episode-overview${presentation.hideOverview ? " is-spoiler" : ""}"${presentation.hideOverview ? ` aria-hidden="true"` : ""} dir="${contentTextDirection(presentation.overview)}">${escapeHtml(presentation.overview)}</div>
                 ${presentation.metaParts ? `<div class="series-episode-meta">${presentation.metaParts}</div>` : ""}
               </div>
               ${presentation.progressRatio > 0.02 && presentation.progressRatio < 0.98 ? `<div class="series-episode-progress"><span style="width:${Math.round(presentation.progressRatio * 100)}%"></span></div>` : ""}
@@ -292,6 +309,7 @@ export function createMetaDetailsScreenMethods10() {
       if (overview.textContent !== presentation.overview) {
         overview.textContent = presentation.overview;
       }
+      setEpisodeDescriptionHidden(overview, presentation.hideOverview);
 
       const thumbnail = presentation.thumbnail;
       if (String(image.dataset.episodeThumb || "") !== thumbnail) {

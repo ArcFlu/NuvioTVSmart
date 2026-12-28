@@ -25,6 +25,19 @@ export function createPlayerScreenMethods77() {
       }
     },
 
+    // The first press on a blurred description reveals it; the next one plays.
+    activateEpisodePanelEpisode() {
+      const hidden = this.uiRefs?.root?.querySelector?.(
+        "#episodeSidePanel .player-episode-item.selected .player-episode-item-subtitle.is-spoiler"
+      );
+      const id = this.episodes?.[this.episodePanelIndex]?.id;
+      if (!hidden || !id) return this.playEpisodeFromPanel();
+      this.revealedEpisodeDescriptions = this.revealedEpisodeDescriptions || new Set();
+      this.revealedEpisodeDescriptions.add(String(id));
+      this.renderEpisodePanel();
+      return undefined;
+    },
+
     triggerEpisodePanelLongPress() {
       if (this.episodePanelLongPressTriggered) {
         return;

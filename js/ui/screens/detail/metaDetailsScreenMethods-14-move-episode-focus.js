@@ -130,7 +130,9 @@ export function createMetaDetailsScreenMethods14() {
       if (!selectedEpisode) {
         return false;
       }
-      await this.openEpisodeStreamChooser(selectedEpisode.id);
+      if (!this.revealEpisodeDescription(node)) {
+        await this.openEpisodeStreamChooser(selectedEpisode.id);
+      }
       return true;
     },
     completePendingSeasonHold(node, event = null) {

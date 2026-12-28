@@ -17,6 +17,7 @@ const { loadEpisodePanelWatched } = await import("./playerEpisodeWatched.js");
 const { startEpisodeDescriptionScroll } = await import("./episodeDescriptionScroll.js");
 const { createPlayerScreenMethods65 } =
   await import("./playerScreenMethods-65-render-parental-guide-overlay.js");
+const { createPlayerScreenMethods77 } = await import("./playerScreenMethods-77-episode-options.js");
 const { createPlayerScreenMethods67 } =
   await import("./playerScreenMethods-67-render-episode-streams-view.js");
 
@@ -91,6 +92,38 @@ test("the Episodes panel marks current and watched episodes and blurs the unwatc
   LayoutPreferences.set({ blurUnwatchedEpisodes: false });
   screen.renderEpisodePanel();
   assert.doesNotMatch(screen.html, /is-blurred/);
+});
+
+test("a future episode's description is blurred until the first press, the next press plays", async (t) => {
+  t.mock.method(watchedItemsRepository, "getAll", async () => [
+    { contentId: "tt1", contentType: "series", season: 1, episode: 2 }
+  ]);
+  t.mock.method(watchProgressRepository, "getAll", async () => []);
+  LayoutPreferences.set({ blurUnwatchedEpisodes: true });
+  const screen = createScreen();
+  let played = 0;
+  screen.playEpisodeFromPanel = () => (played += 1);
+  screen.activateEpisodePanelEpisode = createPlayerScreenMethods77().activateEpisodePanelEpisode;
+  const { root } = screen.uiRefs;
+  const baseQuery = root.querySelector;
+  root.querySelector = (selector) => {
+    if (!selector.endsWith(".is-spoiler")) return baseQuery(selector);
+    const selected = cardsOf(screen.html)[screen.episodePanelIndex];
+    return /player-episode-item-subtitle is-spoiler/.test(selected) ? {} : null;
+  };
+  await loadEpisodePanelWatched(screen);
+  const [current, watched, future] = cardsOf(screen.html);
+  assert.doesNotMatch(current + watched, /is-spoiler/);
+  assert.match(future, /is-spoiler/);
+
+  screen.episodePanelIndex = 2;
+  screen.renderEpisodePanel();
+  screen.activateEpisodePanelEpisode();
+  assert.equal(played, 0);
+  assert.doesNotMatch(cardsOf(screen.html)[2], /is-spoiler/);
+  screen.activateEpisodePanelEpisode();
+  assert.equal(played, 1);
+  LayoutPreferences.set({ blurUnwatchedEpisodes: false });
 });
 
 test("a watched result from a previous playback is ignored", async (t) => {

@@ -290,7 +290,7 @@ export function createMetaDetailsScreenMethods26() {
 
       if (action === "openEpisodeStreams") {
         const selectedEpisode = this.episodes.find((entry) => entry.id === current.dataset.videoId);
-        if (selectedEpisode) {
+        if (selectedEpisode && !this.revealEpisodeDescription(current)) {
           await this.openEpisodeStreamChooser(selectedEpisode.id);
         }
         return;

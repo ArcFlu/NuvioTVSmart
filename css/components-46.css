@@ -144,6 +144,10 @@
   height: min(3.334vw, 64px); /* two lines, the focused card scrolls the rest */
 }
 
+.player-episode-item-subtitle.is-spoiler {
+  filter: blur(8px);
+}
+
 .player-episode-stream-actions {
   display: flex;
   flex: 0 0 auto;

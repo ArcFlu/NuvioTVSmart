@@ -1,3 +1,4 @@
+import { shouldHideEpisodeDescription } from "../../components/episodeDescriptionSpoiler.js";
 import { LayoutPreferences } from "../../../data/local/layoutPreferences.js";
 import { renderWatchedBadgeGlyph } from "../../components/watchedTitleBadge.js";
 import { startEpisodeDescriptionScroll } from "./episodeDescriptionScroll.js";
@@ -183,6 +184,13 @@ export function createPlayerScreenMethods67() {
           const watched = this.isEpisodePanelWatched(episode);
           const statusGlyph = current ? CURRENT_EPISODE_GLYPH : watched ? renderWatchedBadgeGlyph("player-episode-status-icon") : "";
           const overview = String(episode.overview || "").trim();
+          const hideOverview = shouldHideEpisodeDescription({
+            description: overview,
+            blurUnwatched,
+            watched,
+            current,
+            revealed: this.revealedEpisodeDescriptions?.has(String(episode.id))
+          });
           const code = episodeDisplayCode(episode);
           const thumbnail = episodeThumbnailUrl(episode);
           const date = formatEpisodePanelDate(episode.released);
@@ -196,7 +204,7 @@ export function createPlayerScreenMethods67() {
               <div class="player-episode-copy">
                 <div class="player-episode-item-title" dir="${contentTextDirection(episode.title || t("episodes_episode", {}, "Episode"))}">${escapeHtml(episode.title || t("episodes_episode", {}, "Episode"))}</div>
                 ${date ? `<div class="player-episode-date">${escapeHtml(date)}</div>` : ""}
-                ${overview ? `<div class="player-episode-item-subtitle" dir="${contentTextDirection(overview)}"><div>${escapeHtml(overview)}</div></div>` : ""}
+                ${overview ? `<div class="player-episode-item-subtitle${hideOverview ? " is-spoiler" : ""}"${hideOverview ? ` aria-hidden="true"` : ""} dir="${contentTextDirection(overview)}"><div>${escapeHtml(overview)}</div></div>` : ""}
               </div>
             </div>
           `;
@@ -221,7 +229,7 @@ export function createPlayerScreenMethods67() {
         `;
       panelHost.appendChild(panel);
       this.stopEpisodeDescriptionScroll = startEpisodeDescriptionScroll(
-        panel.querySelector(".player-episode-item.focused .player-episode-item-subtitle")
+        panel.querySelector(".player-episode-item.focused .player-episode-item-subtitle:not(.is-spoiler)")
       );
       if (shouldAnimateEntry) {
         panel.classList.add("is-entering");

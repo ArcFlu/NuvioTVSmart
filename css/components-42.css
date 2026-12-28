@@ -382,6 +382,10 @@
   line-clamp: 4;
 }
 
+.series-episode-overview.is-spoiler {
+  filter: blur(8px);
+}
+
 .series-episode-meta {
   display: flex;
   align-items: center;

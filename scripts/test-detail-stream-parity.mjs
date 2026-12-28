@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import { build } from "esbuild";
+import * as episodeDescriptionSpoiler from "../js/ui/components/episodeDescriptionSpoiler.js";
 import { streamProviderHeader } from "../js/core/streams/streamOrdering.js";
 
 import { resolveStreamLogo } from "../js/core/media/addonLogoCache.js";
@@ -131,6 +132,7 @@ const fixtures = {
   streamProviderHeader,
   ScreenUtils: { indexFocusables() {} }
 };
+Object.assign(fixtures, episodeDescriptionSpoiler);
 const context = vm.createContext({ fixtures, console });
 vm.runInContext(bundle.outputFiles[0].text, context);
 const api = context.subject;
@@ -699,19 +701,21 @@ const presentationFor = (blurUnwatchedEpisodes, isWatched) =>
       episodeProgressMap: new Map(),
       isEpisodeMarkedWatched: () => isWatched
     },
-    { id: "ep", season: 1, episode: 1, title: "Episode" },
+    { id: "ep", season: 1, episode: 1, title: "Episode", overview: "Plot" },
     { blurUnwatchedEpisodes, detailImdbRatingsVisibility: "SHOW_ALL" }
   );
 for (const blur of [false, true])
   for (const isWatched of [false, true]) {
     const presentation = presentationFor(blur, isWatched);
     assert.equal(presentation.shouldBlur, blur && !isWatched);
+    assert.equal(presentation.hideOverview, blur && !isWatched);
     const html = episodeRenderer.call(
       { getEpisodeCardPresentation: () => presentation },
       { id: "ep", episode: 1 },
       0
     );
     assert.equal(html.includes("series-episode-image is-blurred"), blur && !isWatched);
+    assert.equal(html.includes("series-episode-overview is-spoiler"), blur && !isWatched);
   }
 
 // In-place watched updates follow the same unavailable/idle rules as initial rendering.

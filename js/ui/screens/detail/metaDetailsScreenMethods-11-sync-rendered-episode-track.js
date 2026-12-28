@@ -1,3 +1,4 @@
+import { setEpisodeDescriptionHidden } from "../../components/episodeDescriptionSpoiler.js";
 import * as internals from "./metaDetailsScreenContext.js";
 
 export function createMetaDetailsScreenMethods11() {
@@ -233,6 +234,17 @@ export function createMetaDetailsScreenMethods11() {
         progressNode.remove();
       }
     },
+    // Marking an episode watched moves "up next", so every rendered card is checked.
+    syncEpisodeDescriptionSpoilers(layoutPreferences = LayoutPreferences.get()) {
+      this.container?.querySelectorAll?.(".series-episode-card").forEach((card) => {
+        const episode = this.episodes.find((entry) => String(entry?.id || "") === String(card.dataset.videoId || ""));
+        if (!episode) return;
+        setEpisodeDescriptionHidden(
+          card.querySelector(".series-episode-overview"),
+          this.getEpisodeCardPresentation(episode, layoutPreferences).hideOverview
+        );
+      });
+    },
     syncEpisodePlaybackDom(episodes = []) {
       if (!isSeriesDetailMeta(this.meta, this.episodes) || !this.container) {
         this.updateRenderedDetailSections(this.meta);
@@ -246,6 +258,7 @@ export function createMetaDetailsScreenMethods11() {
       episodes.forEach((episode) => {
         this.syncEpisodeCardWatchedDom(episode, layoutPreferences);
       });
+      this.syncEpisodeDescriptionSpoilers(layoutPreferences);
       if (layoutPreferences.detailImdbRatingsVisibility === "HIDE_UNWATCHED_EPISODES") {
         this.updateRenderedDetailSections(this.meta);
       }
