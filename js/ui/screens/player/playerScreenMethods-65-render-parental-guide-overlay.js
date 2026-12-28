@@ -281,8 +281,10 @@ export function createPlayerScreenMethods65() {
       if (!Number.isFinite(Number(season))) {
         return t("episodes_panel_title", {}, "Episodes");
       }
-      return seasonDisplayName(this.episodes, season) ??
-        (Number(season) === 0 ? t("episodes_specials", {}, "Specials") : t("episodes_season", [Number(season)], "Season %1$d"));
+      return (
+        seasonDisplayName(this.episodes, season) ??
+        (Number(season) === 0 ? t("episodes_specials", {}, "Specials") : t("episodes_season", [Number(season)], "Season %1$d"))
+      );
     },
     syncEpisodePanelSeasonToIndex() {
       const seasons = this.getEpisodePanelSeasons();
@@ -325,7 +327,7 @@ export function createPlayerScreenMethods65() {
       const nextPosition = clamp(currentPosition + delta, 0, entries.length - 1);
       this.episodePanelIndex = entries[nextPosition]?.index ?? this.episodePanelIndex;
       this.episodePanelFocusZone = "episodes";
-      this.renderEpisodePanel();
+      this.syncEpisodePanelFocusDom();
     },
     isEpisodePanelCurrentEpisode(episode) {
       return Boolean(

@@ -1,4 +1,5 @@
 import { saveReusableStreamLink } from "../../../core/streams/streamLinkReuse.js";
+import { needsMissingHevcDecoder } from "../../../core/streams/missingHevcDecoder.js";
 import * as internals from "./playerScreenContext.js";
 
 export function createPlayerScreenMethods18() {
@@ -31,6 +32,18 @@ export function createPlayerScreenMethods18() {
         });
         return Promise.resolve();
       }
+      const candidate = sourceCandidate || this.getStreamCandidateByUrl(playbackUrl) || this.getCurrentStreamCandidate();
+      if (needsMissingHevcDecoder(candidate)) {
+        this.showStartupError(
+          t(
+            "player_error_unsupported_format",
+            ["HEVC / H.265"],
+            "This stream uses a format your device may not support. Try a different source. [%1$s]"
+          ),
+          { mediaErrorCode: 4, streamCandidate: candidate, playbackUrl, reason: "hevc-decoder-missing" }
+        );
+        return Promise.resolve();
+      }
       // Keep the candidate as a defensive source of truth. A route can be
       // rebuilt with a context that no longer contains requestHeaders, while
       // the plugin metadata is still present on the selected stream.
@@ -59,35 +72,15 @@ export function createPlayerScreenMethods18() {
         const candidate = sourceCandidate || this.getStreamCandidateByUrl(playbackUrl) || this.getCurrentStreamCandidate();
         if (this.tryServerPlaybackFallback?.(candidate)) return;
         this.markPlaybackSourceFailed(playbackUrl);
-        if (!this.hasPresentedPlaybackFrame) {
-          this.showStartupError(this.getStartupErrorMessage(mediaErrorCode, detail, candidate), {
-            mediaErrorCode,
-            detail,
-            error,
-            streamCandidate: candidate,
-            playbackUrl,
-            reason: "play-start"
-          });
-          console.warn("Playback failed to start", {
-            url: playbackUrl,
-            mediaErrorCode,
-            error
-          });
-          return;
-        }
-        this.sourcesError = this.formatPlaybackErrorForSources(
-          `${this.mediaErrorMessage(mediaErrorCode, detail, candidate)}. Choose another source manually.`,
-          {
-            mediaErrorCode,
-            detail,
-            error,
-            streamCandidate: candidate,
-            playbackUrl,
-            reason: "play-after-startup"
-          }
-        );
-        this.renderSourcesPanel();
-        console.warn("Playback failed after startup", {
+        this.showStartupError(this.getStartupErrorMessage(mediaErrorCode, detail, candidate), {
+          mediaErrorCode,
+          detail,
+          error,
+          streamCandidate: candidate,
+          playbackUrl,
+          reason: "play-start"
+        });
+        console.warn("Playback failed to start", {
           url: playbackUrl,
           mediaErrorCode,
           error

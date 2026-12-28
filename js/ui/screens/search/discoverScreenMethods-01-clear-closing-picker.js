@@ -1,5 +1,6 @@
 import { contentTextDirection } from "../../../core/util/contentTextDirection.js";
-import { customPosterForItem, posterFallbackAttributes } from "../../../core/poster/customPoster.js";
+import { posterFallbackAttributes } from "../../../core/poster/customPoster.js";
+import { posterGridArtwork, renderPosterGridLogo } from "../../components/posterGrid.js";
 import * as internals from "./discoverScreen.js";
 
 export function createDiscoverScreenMethods01() {
@@ -21,9 +22,9 @@ export function createDiscoverScreenMethods01() {
     catalogSupportsExtra,
     PICKER_MENU_EXIT_MS,
     formatAddonTypeLabel,
+    formatGenreLabel,
     escapeHtml,
-    t,
-    extractReleaseYear
+    t
   } = internals;
   const DISCOVER_ITEM_WINDOW_SIZE = 40;
   const DISCOVER_ITEM_WINDOW_AHEAD = 8;
@@ -76,6 +77,7 @@ export function createDiscoverScreenMethods01() {
       });
     },
     async refreshWatchedTitleIds(items = this.items) {
+      const refreshToken = (this.watchedRefreshToken = (this.watchedRefreshToken || 0) + 1);
       const watchedItems = await watchedItemsRepository.getAll(5000).catch(() => []);
       const projectedItems = await watchedTitleStateRepository
         .getTitleWatchedItems(Array.isArray(items) ? items : [], {
@@ -83,6 +85,10 @@ export function createDiscoverScreenMethods01() {
           limit: 5000
         })
         .catch(() => watchedItems);
+      // The first page may arrive before the history: the newest refresh knows more titles.
+      if (refreshToken !== this.watchedRefreshToken) {
+        return;
+      }
       this.watchedTitleIds = buildWatchedTitleIdSet(projectedItems);
     },
     updateRenderedWatchedBadges() {
@@ -140,7 +146,8 @@ export function createDiscoverScreenMethods01() {
       this.sidebarExpanded = Boolean(this.layoutPrefs?.modernSidebar && snapshot.sidebarExpanded);
       this.sidebarFocusIndex = Number(snapshot.sidebarFocusIndex || 0);
       this.pillIconOnly = Boolean(snapshot.pillIconOnly);
-      this.loading = false;
+      // The screen was left before its first page arrived: load it again.
+      this.loading = !this.items.length && this.hasMore;
       this.updateCatalogOptions();
       this.pendingRestoreFocus = true;
       this.preserveViewportOnNextRender = false;
@@ -218,18 +225,23 @@ export function createDiscoverScreenMethods01() {
         this.sidebarProfile = profile;
       });
 
+      // Android watches the history next to the content load: a slow tracking service
+      // only delays the badges.
+      if (!hasRestoredRouteState) {
+        this.watchedTitleIds = new Set();
+      }
+      const watchedTitleIdsPromise = this.refreshWatchedTitleIds();
       void (async () => {
         try {
-          await this.refreshWatchedTitleIds();
-          if (routeLoadToken !== this.loadToken || Router.getCurrent() !== "discover") {
+          if (!hasRestoredRouteState || this.loading) {
+            await this.loadCatalogsAndContent();
             return;
           }
-          if (hasRestoredRouteState) {
+          await watchedTitleIdsPromise;
+          if (routeLoadToken === this.loadToken && Router.getCurrent() === "discover") {
             this.suppressInitialLoadingRenders = false;
             this.requestRender();
-            return;
           }
-          await this.loadCatalogsAndContent();
         } catch (err) {
           if (routeLoadToken !== this.loadToken || Router.getCurrent() !== "discover") {
             return;
@@ -318,13 +330,19 @@ export function createDiscoverScreenMethods01() {
       return this.catalogOptions.find((entry) => entry.key === this.selectedCatalogKey) || null;
     },
     getDiscoverContextLabel(selectedCatalog = null) {
-      return selectedCatalog
-        ? `${selectedCatalog.addonName || "Addon"} • ${formatAddonTypeLabel(selectedCatalog.type)}`
-        : "Choose a catalog to start browsing";
+      if (!selectedCatalog) {
+        return "";
+      }
+      const segments = [selectedCatalog.addonName || "Addon"];
+      if (this.layoutPrefs?.catalogTypeSuffixEnabled !== false) {
+        segments.push(formatAddonTypeLabel(selectedCatalog.type));
+      }
+      if (this.selectedGenre && this.selectedGenre !== "Default") {
+        segments.push(formatGenreLabel(this.selectedGenre));
+      }
+      return segments.join(" • ");
     },
     renderDiscoverCards(selectedCatalog = null, startIndex = 0) {
-      // Android's Landscape Poster Mode applies to Discover too, not only Home.
-      const forceLandscape = Boolean(this.layoutPrefs?.modernLandscapePostersEnabled);
       // Tizen fast path: paged catalogs accumulate hundreds of items across
       // loads. Render bounded windows and expand as focus or scrolling nears
       // the current end. Finite sets render fully.
@@ -340,34 +358,17 @@ export function createDiscoverScreenMethods01() {
       return renderItems.length
         ? renderItems
             .slice(startIndex)
-            .map((item) => {
-              const isLandscape =
-                forceLandscape ||
-                String(item.posterShape || "")
-                  .trim()
-                  .toLowerCase() === "landscape";
-              return {
-                isLandscape,
-                item: customPosterForItem(item, "search", isLandscape ? "landscape" : "poster")
-              };
-            })
-            .map(({ item, isLandscape }, offset) => {
-              // Android uses the backdrop family when Landscape Poster Mode
-              // forces a portrait item wide, and the addon's own poster when
-              // only that item declares itself landscape.
-              const cardImage = isLandscape
-                ? forceLandscape
-                  ? item.landscapePoster || item.background || item.backdrop || item.poster
-                  : item.poster || item.landscapePoster || item.background || item.backdrop
-                : item.poster;
+            .map((sourceItem, offset) => {
+              const { item, forced, shapeClass, image, logo } = posterGridArtwork(sourceItem, "search", this.layoutPrefs);
               return `
-                  <article class="discover-card seeall-card focusable${isLandscape ? " is-landscape" : ""}"
+                  <article class="discover-card seeall-card focusable${shapeClass}"
                             data-action="openDetail"
                             data-item-id="${escapeHtml(item.id || "")}"
                             data-item-type="${escapeHtml(item.type || selectedCatalog?.type || "movie")}"
                             data-item-title="${escapeHtml(item.name || "Untitled")}"
                             data-poster-src="${escapeHtml(item.poster || "")}"
                             data-backdrop-src="${escapeHtml(item.background || item.backdrop || "")}"
+                            data-logo-src="${escapeHtml(item.logo || "")}"
                             data-addon-base-url="${escapeHtml(selectedCatalog?.addonBaseUrl || item.addonBaseUrl || "")}"
                             data-addon-id="${escapeHtml(selectedCatalog?.addonId || item.addonId || "")}"
                             data-addon-name="${escapeHtml(selectedCatalog?.addonName || item.addonName || "")}"
@@ -376,10 +377,11 @@ export function createDiscoverScreenMethods01() {
                             data-item-index="${startIndex + offset}">
                      <div class="seeall-card-poster-wrap">
                        ${
-                         cardImage
-                           ? `<img class="seeall-card-poster-image" ${posterFallbackAttributes(item, isLandscape && forceLandscape)} data-src="${escapeHtml(cardImage)}" alt="" loading="lazy" decoding="async" />`
+                         image
+                           ? `<img class="seeall-card-poster-image" ${posterFallbackAttributes(item, forced)} data-src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async" />`
                            : `<div class="seeall-card-poster placeholder"></div>`
                        }
+                       ${renderPosterGridLogo(escapeHtml(logo))}
                        ${
                          typeof renderTitleStatusBadge === "function"
                            ? renderTitleStatusBadge(item, this.watchedTitleIds)
@@ -388,19 +390,12 @@ export function createDiscoverScreenMethods01() {
                              : ""
                        }
                      </div>
-                     ${
-                       this.layoutPrefs?.posterLabelsEnabled !== false
-                         ? `
-                       <div class="seeall-card-title" dir="${contentTextDirection(item.name)}">${escapeHtml(item.name || "Untitled")}</div>
-                       <div class="seeall-card-year" dir="ltr">${escapeHtml(extractReleaseYear(item))}</div>
-                     `
-                         : ""
-                     }
+                     <div class="seeall-card-title" dir="${contentTextDirection(item.name)}">${escapeHtml(item.name || "Untitled")}</div>
                    </article>
                  `;
             })
             .join("")
-        : `<div class="seeall-empty">${escapeHtml(t("catalog_see_all_empty_title", {}, "No items available"))}</div>`;
+        : "";
     },
     maybeExpandRenderedItems(index) {
       if (!this.hasMore || !ScreenUtils.shouldSkipRouteEnter(this)) {
@@ -423,14 +418,33 @@ export function createDiscoverScreenMethods01() {
       return true;
     },
     renderDiscoverLoadingMarkup() {
-      return this.loading
-        ? `
+      if (this.loading) {
+        return `
             <div class="seeall-loading">
               ${renderLoadingIndicator()}
               <span>${escapeHtml(t("discover_loading", {}, "Loading..."))}</span>
             </div>
-          `
-        : "";
+          `;
+      }
+      if (this.items.length) {
+        return "";
+      }
+      const [title, subtitle] = this.getSelectedCatalog()
+        ? [
+            t("discover_empty_no_content_title", {}, "No content found"),
+            t("discover_empty_no_content_subtitle", {}, "Try a different genre or catalog")
+          ]
+        : [
+            t("discover_empty_no_catalog_title", {}, "Select a catalog"),
+            t("discover_empty_no_catalog_subtitle", {}, "Choose a discover catalog to browse")
+          ];
+      return `
+            <div class="search-empty-state">
+              <span class="search-empty-icon material-icons" aria-hidden="true">search</span>
+              <h2>${escapeHtml(title)}</h2>
+              <p>${escapeHtml(subtitle)}</p>
+            </div>
+          `;
     }
   };
 }

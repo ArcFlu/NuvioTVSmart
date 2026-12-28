@@ -49,6 +49,9 @@ class Session {
   adaptiveMeter: AdaptiveAudioMeter | null = null;
   adaptive: any = null;
   closed = false;
+  opening = false;
+  // The position to start from can still be changed until then.
+  positioned = false;
   wantsPlay = false;
   started = false;
   seekTo: number | null = null;
@@ -112,6 +115,8 @@ class Session {
   async open(onVideo: (video: any) => void) {
     this.video = new VideoPlayer();
     (globalThis as any).gmedia = this.video;
+    const kind = adaptiveKind(this.url, this.mimeType);
+    if (!kind) this.newFile().begin();
     await this.video.initialize();
     if (this.closed) return;
     this.video.autoplay = false;
@@ -137,13 +142,18 @@ class Session {
     this.video.addEventListener("seeked", () => this.report("seeked", { time: this.seekTo }));
     this.video.addEventListener("error", () => {
       // Opening a file falls back to the URL before the error is final.
-      if (this.started || !this.file) this.fail(this.video.error);
+      if (this.opening && !this.started) return;
+      if (this.file?.tooWide) {
+        this.fail({
+          message: "This device and TV cannot play video this wide. Choose a 1080p source."
+        });
+      } else this.fail(this.video.error);
     });
     this.timer = setInterval(() => this.report("timeupdate"), 250);
-    const kind = adaptiveKind(this.url, this.mimeType);
     if (kind) await this.openAdaptive(MIME[kind]);
-    else await this.openFile(this.resumeAt ?? 0);
+    else await this.openFile(undefined, this.file!);
     if (this.closed) return;
+    this.positioned = true;
     this.video.playbackRate = this.rate;
     this.video.volume = this.volume;
     if (this.adaptive && this.audio >= 0) await this.selectAudio(this.audio);
@@ -251,12 +261,21 @@ class Session {
     });
   }
 
-  async openFile(startAt: number) {
-    const file = (this.file = new FileSource(this.video, this.url, this.headers));
+  newFile() {
+    return (this.file = new FileSource(this.video, this.url, this.headers));
+  }
+
+  async openFile(startAt?: number, file = this.newFile()) {
+    // Read as late as possible: the page asks for the saved position meanwhile.
+    const start = () => {
+      this.positioned = true;
+      return startAt ?? this.resumeAt ?? 0;
+    };
     file.onError = (error) => this.fail(error);
+    this.opening = true;
     try {
-      this.audio = await file.open(this.audio, startAt, this.zoom);
-      if (this.sampling && !this.closed) file.measure(true, startAt);
+      this.audio = await file.open(this.audio, start, this.zoom);
+      if (this.sampling && !this.closed) file.measure(true, start());
     } catch (error) {
       file.close();
       if (this.closed) return;
@@ -268,6 +287,8 @@ class Session {
       const headers = Object.keys(this.headers).length ? this.headers : null;
       this.video.setSrcWithCustomHeaders(this.url, headers);
       this.video.load();
+    } finally {
+      this.opening = false;
     }
   }
 
@@ -327,8 +348,14 @@ class Session {
       }
       return;
     }
-    if (!this.file?.canPlayAudio(index)) return this.reportTracks();
+    if (!this.file?.canPlayAudio(index) || index === this.audio) return this.reportTracks();
     const time = this.video.currentTime;
+    this.seekTo = time;
+    if (await this.file.selectAudio(index, time)) {
+      this.audio = index;
+      return this.reportTracks();
+    }
+    if (this.closed) return;
     this.file.close();
     this.audio = index;
     await this.openFile(time);
@@ -350,6 +377,8 @@ class Session {
     try {
       await settled(this.adaptive?.destroy());
     } finally {
+      // The player must let go of its surface before it is released.
+      if (video.surfaceHandle) video.clearSurfaceHandle(video.surfaceHandle);
       await video.deinitialize();
     }
   }
@@ -515,6 +544,11 @@ export class NativePlayer {
       case "seek":
         if (this.background) {
           session.resumeAt = message.time;
+          return;
+        }
+        // Start there instead of playing the beginning first.
+        if (!session.positioned) {
+          session.resumeAt = session.lastPosition = message.time;
           return;
         }
         return this.run(session, () => session.seek(message.time));

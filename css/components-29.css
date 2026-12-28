@@ -251,6 +251,10 @@
   display: none;
 }
 
+.player-ass-subtitles .player-ass-canvas {
+  position: absolute;
+}
+
 .player-ass-subtitles .ASS-box {
   position: absolute;
   overflow: hidden;
@@ -440,14 +444,15 @@
 }
 
 .home-screen-shell .home-row-continue-poster .home-continue-card {
-  flex-basis: var(--home-poster-width);
-  min-width: var(--home-poster-width);
-  max-width: var(--home-poster-width);
-  width: var(--home-poster-width);
+  flex-basis: var(--home-continue-poster-width, var(--home-poster-width));
+  min-width: var(--home-continue-poster-width, var(--home-poster-width));
+  max-width: var(--home-continue-poster-width, var(--home-poster-width));
+  width: var(--home-continue-poster-width, var(--home-poster-width));
 }
 
 .home-screen-shell .home-row-continue-poster .home-continue-media {
-  height: var(--home-poster-height);
+  width: 100%;
+  height: var(--home-continue-poster-height, var(--home-poster-height));
   aspect-ratio: 2 / 3;
 }
 
@@ -679,4 +684,10 @@ html.vega-native-video #app,
 html.vega-native-video #player,
 html.vega-native-video #videoPlayer {
   background: transparent !important;
+}
+
+/* The full-screen player takes the focus when its controls hide, and the WebView rings it. */
+html.vega-native-video,
+html.vega-native-video * {
+  outline: none !important;
 }

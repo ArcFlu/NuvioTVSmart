@@ -168,13 +168,18 @@ export function createSettingsScreenMethods12() {
                     })()
                   : ""
               }
-              ${this.renderActionRow({
-                focusKey: "about:checkUpdates",
-                title: t("about_check_updates", {}, "Check for updates"),
-                subtitle: updateControlsActive
-                  ? t("about_check_updates_subtitle", {}, "Download latest release")
-                  : this.aboutUpdateStatus || t("about_check_updates_subtitle", {}, "Check the latest release for manual installation")
-              })}
+              ${
+                Platform.isWebOS()
+                  ? ""
+                  : this.renderActionRow({
+                      focusKey: "about:checkUpdates",
+                      title: t("about_check_updates", {}, "Check for updates"),
+                      subtitle: updateControlsActive
+                        ? t("about_check_updates_subtitle", {}, "Download latest release")
+                        : this.aboutUpdateStatus ||
+                          t("about_check_updates_subtitle", {}, "Check the latest release for manual installation")
+                    })
+              }
               ${this.renderActionRow({
                 focusKey: "about:privacy",
                 title: t("settings.about.privacyPolicy.title"),
