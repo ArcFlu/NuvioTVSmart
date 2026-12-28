@@ -56,7 +56,7 @@ export function createPlayerScreenMethods72() {
         this.episodePanelPendingSelect = false;
         this.episodePanelLongPressTriggered = false;
         if (!wasLongPress) {
-          void this.playEpisodeFromPanel();
+          void this.activateEpisodePanelEpisode();
         }
         return;
       }

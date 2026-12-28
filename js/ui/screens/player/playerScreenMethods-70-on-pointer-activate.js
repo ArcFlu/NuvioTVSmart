@@ -192,7 +192,7 @@ export function createPlayerScreenMethods70() {
 
       const episodeNode = target.closest?.("[data-episode-index]");
       if (episodeNode && this.episodePanelVisible) {
-        await this.playEpisodeFromPanel();
+        await this.activateEpisodePanelEpisode();
         return true;
       }
 

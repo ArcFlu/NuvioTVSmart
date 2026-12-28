@@ -3,15 +3,18 @@ import { LocalStore } from "../../core/storage/localStore.js";
 const KEY = "audioSyncSettings";
 export const AUDIO_SYNC_SAMPLING_MODES = ["OFF", "LOW", "HIGH"];
 const DEFAULTS = Object.freeze({
-  fallbackEnabled: false,
+  // On by default in this fork: videos without embedded subtitles have nothing else to sync to.
+  fallbackEnabled: true,
   samplingMode: "LOW"
 });
 
 function normalize(value = {}) {
   const source = value && typeof value === "object" ? value : {};
-  const mode = String(source.samplingMode || DEFAULTS.samplingMode).trim().toUpperCase();
+  const mode = String(source.samplingMode || DEFAULTS.samplingMode)
+    .trim()
+    .toUpperCase();
   return {
-    fallbackEnabled: source.fallbackEnabled === true,
+    fallbackEnabled: source.fallbackEnabled !== false,
     samplingMode: AUDIO_SYNC_SAMPLING_MODES.includes(mode) ? mode : DEFAULTS.samplingMode
   };
 }
