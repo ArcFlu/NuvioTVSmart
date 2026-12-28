@@ -15,7 +15,8 @@ export function initializePlayerMountState(params, initialStreamUrl) {
     PAUSE_OVERLAY_DELAY_MS,
     isSeriesItemType,
     createTrackDialogCache,
-    createSubtitleOptionVirtualState
+    createSubtitleOptionVirtualState,
+    PlayerPanelRows
   } = internals;
   this.livePlaybackLatched = false;
   this.livePlaybackAvPlayProbeKey = null;
@@ -25,6 +26,9 @@ export function initializePlayerMountState(params, initialStreamUrl) {
   this.subtitles = [];
   this.embeddedSubtitleTracks = [];
   this.nextEpisodeTransitionMeta = null;
+  this.sourceRows = new PlayerPanelRows();
+  this.episodeRows = new PlayerPanelRows();
+  this.episodeStreamRows = new PlayerPanelRows();
   this.subtitleDialogVisible = false;
   this.subtitleDelayOverlayVisible = false;
   this.subtitleDelayFocusTarget = "slider";
@@ -110,6 +114,7 @@ export function initializePlayerMountState(params, initialStreamUrl) {
   this.webOsEmbeddedHtmlSubtitleCueCount = 0;
   this.webOsEmbeddedHtmlSubtitleActivationKey = "";
   this.assSubtitleRenderer = null;
+  this.assJsSelectionToken = null;
   this.bitmapSubtitleDecoder = null;
   this.bitmapSubtitleTrack = null;
   this.bitmapSubtitleLoadToken = 0;
@@ -152,7 +157,8 @@ export function initializePlayerMountState(params, initialStreamUrl) {
   this.sourcesError = "";
   this.sourceFilter = "all";
   this.sourcesFocus = { zone: "filter", index: 0 };
-  this.sourceLoadToken = 0;
+  // Never restart request numbers: a late response from the previous playback would match again.
+  this.sourceLoadToken = Number(this.sourceLoadToken || 0) + 1;
   this.sourceLoadAbortController = null;
   this.completedSourceRequestKey = "";
   this.sourcePanelRenderFrame = null;
@@ -201,7 +207,7 @@ export function initializePlayerMountState(params, initialStreamUrl) {
   this.episodePanelStreamFilter = "all";
   this.episodePanelStreamFocus = { zone: "actions", index: 0 };
   this.episodePanelStreamVideoId = "";
-  this.episodePanelStreamLoadToken = 0;
+  this.episodePanelStreamLoadToken = Number(this.episodePanelStreamLoadToken || 0) + 1;
   this.episodePanelExitTimer = null;
   this.switchingEpisode = false;
 
@@ -296,7 +302,7 @@ export function initializePlayerMountState(params, initialStreamUrl) {
   this.chapterSkipIntervalsLoaded = false;
   this.chapterSkipIntervalsRetryAt = 0;
   this.chapterProbeTimeouts = 0;
-  this.chaptersRequestToken = 0;
+  this.chaptersRequestToken = Number(this.chaptersRequestToken || 0) + 1;
   this.chaptersFetchInFlight = false;
   this.skipIntroApiIntervals = [];
   this.skipIntroChapterIntervals = [];
@@ -313,10 +319,10 @@ export function initializePlayerMountState(params, initialStreamUrl) {
   this.skipIntroSuppressedUntil = 0;
   this.lastActionOverlayBottomPx = null;
   this.subtitleSelectionTimer = null;
-  this.subtitleSelectionToken = 0;
-  this.subtitleLoadToken = 0;
+  this.subtitleSelectionToken = Number(this.subtitleSelectionToken || 0) + 1;
+  this.subtitleLoadToken = Number(this.subtitleLoadToken || 0) + 1;
   this.subtitleLoading = false;
-  this.embeddedSubtitleLoadToken = 0;
+  this.embeddedSubtitleLoadToken = Number(this.embeddedSubtitleLoadToken || 0) + 1;
   this.embeddedSubtitleLoading = false;
   this.embeddedAudioLoading = false;
   this.initialEmbeddedTrackBootstrapPromise = null;
@@ -324,7 +330,7 @@ export function initializePlayerMountState(params, initialStreamUrl) {
   this.embeddedTrackRequestUrl = "";
   this.lastEmbeddedTrackProbeUrl = "";
   this.lastEmbeddedTrackRetryAt = 0;
-  this.manifestLoadToken = 0;
+  this.manifestLoadToken = Number(this.manifestLoadToken || 0) + 1;
   this.manifestLoadAbortController = null;
   this.manifestLoading = false;
   this.manifestAudioTracks = [];
@@ -390,6 +396,7 @@ export function initializePlayerMountState(params, initialStreamUrl) {
   this.loadingVisible = true;
   this.bufferingActive = false;
   this.fullBufferRebuild = null;
+  this.rejectedResumeRetryMs = 0;
   this.loadingProgress = null;
   this.loadingLogoFillActive = false;
   this.loadingLogoFillProgress = 0;

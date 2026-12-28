@@ -3,6 +3,7 @@ import { WatchProgressStore } from "../../../data/local/watchProgressStore.js";
 import { MediaServerRepository, canResolveMediaServerStream } from "../../../data/mediaserver/mediaServerRepository.js";
 import { StreamLinkCacheStore } from "../../../data/local/streamLinkCacheStore.js";
 import { findSourceRefreshCandidate, hasLikelyExpiringPlaybackCredentials } from "../../../core/player/playbackUrlCredentials.js";
+import { findExpiringLink } from "../../../core/streams/expiringLinks.js";
 import { isSourceFallbackActive, nextSourceFallbackCandidate, sourceFallbackKey } from "../../../core/player/sourceFallback.js";
 import * as internals from "./playerScreenContext.js";
 import { UsenetStartupDiagnostics } from "../../../core/usenet/usenetStartupDiagnostics.js";
@@ -29,6 +30,7 @@ export function createPlayerScreenMethods35() {
     mergeStreamItems,
     PlayerSettingsStore,
     PlayerController,
+    Environment,
     addonRepository
   } = internals;
 
@@ -355,7 +357,7 @@ export function createPlayerScreenMethods35() {
         return false;
       }
       const fromLinkCache = Boolean(this.linkCacheSourceUrl) && failedUrl === this.linkCacheSourceUrl;
-      if (!fromLinkCache && !hasLikelyExpiringPlaybackCredentials(failedUrl)) {
+      if (!fromLinkCache && !hasLikelyExpiringPlaybackCredentials(failedUrl) && !findExpiringLink(failedUrl)) {
         return false;
       }
       if (failedUrl === this.linkRefreshAttemptedUrl) {
@@ -475,7 +477,8 @@ export function createPlayerScreenMethods35() {
      * frame within the configured time counts as failed and falls back. The last source
      * allowed keeps loading, as it would without the fallback.
      */
-    scheduleSourceStartupTimeout() {
+    scheduleSourceStartupTimeout({ opened = false } = {}) {
+      this.sourceStartupOpened = opened;
       clearTimeout(this.sourceStartupTimeoutTimer);
       this.sourceStartupTimeoutTimer = null;
       const settings = PlayerSettingsStore.get();
@@ -508,6 +511,16 @@ export function createPlayerScreenMethods35() {
           console.warn(`Source showed no first frame in ${seconds}s, falling back`);
         }
       }, seconds * 1000);
+    },
+    /**
+     * On Vega the player reports "waiting" once the file is open and its media starts to load.
+     * Opening alone can take most of the configured time there, so a source that got this far
+     * has it once more. A source that never opens still falls back on time.
+     */
+    restartSourceStartupOnceOpened() {
+      if (Environment.isVega() && this.sourceStartupTimeoutTimer && !this.sourceStartupOpened && !this.hasPresentedPlaybackFrame) {
+        this.scheduleSourceStartupTimeout({ opened: true });
+      }
     },
     /** PLAY during loading gives the source its full time again, on both startup timers. */
     restartStartupWaitOnPlay() {

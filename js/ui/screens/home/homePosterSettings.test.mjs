@@ -3,6 +3,9 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
 
+globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+const { posterShape } = await import("../../components/posterGrid.js");
+
 test("poster settings are read once per layout, stay fresh, and preserve card markup", async () => {
   let reads = 0;
   let pattern = "https://posters.example/a/{imdb_id}";
@@ -18,9 +21,11 @@ test("poster settings are read once per layout, stay fresh, and preserve card ma
     I18n: { getLocale: () => locale },
     Platform: { isTizen: () => false, isWebOS: () => false, isTv: () => false },
     isCollectionFolderItem: () => false,
+    posterShape,
     normalizeCatalogItem: (item) => item,
     firstNonEmpty: (...values) => values.find(Boolean) || "",
     buildPosterSubtitle: () => "",
+    cardSizedTmdbBackdropUrl: (value) => value,
     normalizeTmdbBackdropUrl: (value) => value,
     normalizeTmdbPosterUrl: (value) => value,
     isTitleItemWatched: () => false,
@@ -137,10 +142,12 @@ test("landscape artwork keeps its own branding while backdrop fallbacks retain o
     Router: { getCurrent: () => "home" },
     getTvRuntimePerformanceProfile: () => ({ isTvRuntime: false }),
     isCollectionFolderItem: () => false,
+    posterShape,
     customPosterForItem: (item) => item,
     normalizeCatalogItem: (item) => item,
     firstNonEmpty: (...values) => values.find(Boolean) || "",
     buildPosterSubtitle: () => "2026",
+    cardSizedTmdbBackdropUrl: (value) => value,
     normalizeTmdbBackdropUrl: (value) => value,
     normalizeTmdbPosterUrl: (value) => value,
     isTitleItemWatched: () => false,
@@ -185,6 +192,29 @@ test("landscape artwork keeps its own branding while backdrop fallbacks retain o
     { alwaysShowLandscapeClearlogo: true }
   );
   assert.ok(!ignored.includes("has-landscape-artwork"));
+  for (const [shape, landscapeMode, expected] of [
+    ["square", false, "is-shape-square"],
+    ["landscape", false, "is-shape-landscape"],
+    ["square", true, "is-landscape"]
+  ]) {
+    const [, classes] = context
+      .createPosterCardMarkup(
+        { id: "tt1", name: "Title", poster: "poster.png", posterShape: shape },
+        0,
+        0,
+        "movie",
+        { homeCatalogKey: "test" },
+        true,
+        "classic",
+        false,
+        landscapeMode
+      )
+      .match(/class="([^"]*)"/);
+    assert.deepEqual(
+      classes.split(" ").filter((name) => /shape|landscape/.test(name)),
+      [expected]
+    );
+  }
   assert.ok(!ignored.includes("landscape.png"));
   assert.ok(ignored.includes('class="home-poster-landscape-copy"'));
   for (const logo of ["", "logo.png"]) {
@@ -343,10 +373,12 @@ test("Home cards keep the addon raw poster and artwork alternates as error fallb
     Router: { getCurrent: () => "home" },
     getTvRuntimePerformanceProfile: () => ({ isTvRuntime: true }),
     isCollectionFolderItem: () => false,
+    posterShape,
     customPosterForItem: (item) => item,
     normalizeCatalogItem: (item) => item,
     firstNonEmpty: (...values) => values.find(Boolean) || "",
     buildPosterSubtitle: () => "",
+    cardSizedTmdbBackdropUrl: (value) => value,
     normalizeTmdbBackdropUrl: (value) => String(value || "").replace("/original/", "/w1280/"),
     normalizeTmdbPosterUrl: (value) => String(value || "").replace("/original/", "/w500/"),
     isTitleItemWatched: () => false,
