@@ -204,6 +204,10 @@ async function checkForAppUpdateOnStartup() {
   if (updateCheckStarted) {
     return;
   }
+  // This custom build is installed by hand on webOS. An official release would replace it.
+  if (Platform.isWebOS()) {
+    return;
+  }
   updateCheckStarted = true;
 
   try {
