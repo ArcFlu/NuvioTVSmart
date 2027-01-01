@@ -29,10 +29,68 @@ const REPLACEMENTS = [
   ["\ufffd", ""] // � -> (removed)
 ];
 
+// Windows-1252 characters for bytes 0x80-0x9F; every other continuation byte keeps its code point.
+const CP1252_BYTES = new Map([
+  ["\u20ac", 0x80],
+  ["\u201a", 0x82],
+  ["\u0192", 0x83],
+  ["\u201e", 0x84],
+  ["\u2026", 0x85],
+  ["\u2020", 0x86],
+  ["\u2021", 0x87],
+  ["\u02c6", 0x88],
+  ["\u2030", 0x89],
+  ["\u0160", 0x8a],
+  ["\u2039", 0x8b],
+  ["\u0152", 0x8c],
+  ["\u017d", 0x8e],
+  ["\u2018", 0x91],
+  ["\u2019", 0x92],
+  ["\u201c", 0x93],
+  ["\u201d", 0x94],
+  ["\u2022", 0x95],
+  ["\u2013", 0x96],
+  ["\u2014", 0x97],
+  ["\u02dc", 0x98],
+  ["\u2122", 0x99],
+  ["\u0161", 0x9a],
+  ["\u203a", 0x9b],
+  ["\u0153", 0x9c],
+  ["\u017e", 0x9e],
+  ["\u0178", 0x9f]
+]);
+
+// A UTF-8 sequence read back as Windows-1252. Two-byte sequences are limited to the
+// \u00c2/\u00c3 leads so that real accented text followed by punctuation is left alone.
+const CONT =
+  "[\\u0080-\\u00bf\\u20ac\\u201a\\u0192\\u201e\\u2026\\u2020\\u2021\\u02c6\\u2030\\u0160\\u2039\\u0152\\u017d\\u2018\\u2019\\u201c\\u201d\\u2022\\u2013\\u2014\\u02dc\\u2122\\u0161\\u203a\\u0153\\u017e\\u0178]";
+const DOUBLE_ENCODED = new RegExp(
+  `[\\u00c2\\u00c3]${CONT}|[\\u00e0-\\u00ef]${CONT}{2}|[\\u00f0-\\u00f4]${CONT}{3}`,
+  "g"
+);
+
+/** The character the sequence stood for, or the sequence itself when it is not valid UTF-8. */
+function decodeSequence(sequence) {
+  const escaped = Array.from(sequence, (ch) => {
+    const code = ch.charCodeAt(0);
+    return `%${(CP1252_BYTES.get(ch) ?? code).toString(16).padStart(2, "0")}`;
+  }).join("");
+  try {
+    return decodeURIComponent(escaped);
+  } catch {
+    return sequence;
+  }
+}
+
 function hasPotentialMojibake(text) {
   for (let index = 0; index < text.length; index++) {
     const ch = text[index];
-    if (ch === "\u00e2" || ch === "\u00c2" || ch === "\ufffd") {
+    if (
+      ch === "\u00c2" ||
+      ch === "\u00c3" ||
+      (ch >= "\u00e0" && ch <= "\u00f4") ||
+      ch === "\ufffd"
+    ) {
       return true;
     }
   }
@@ -47,7 +105,7 @@ export function sanitizeSubtitleMojibake(text) {
   if (typeof text !== "string" || !hasPotentialMojibake(text)) {
     return text;
   }
-  let sanitized = text;
+  let sanitized = text.replace(DOUBLE_ENCODED, decodeSequence);
   for (const [pattern, replacement] of REPLACEMENTS) {
     if (sanitized.includes(pattern)) {
       sanitized = sanitized.split(pattern).join(replacement);
